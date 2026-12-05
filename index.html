@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>dr abdalrhman hany — المساعدة الذكية أشجان</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Cinzel:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b0c11; --panel:#12141d; --raised:#1a1d2a; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.14);
+      --text:#ecebe5; --muted:#9a9ca8;
+      --accent:#d9b75f; --accent-hi:#f1d98f; --accent-ink:#1b1406; --accent-soft:rgba(217,183,95,.12); --accent-line:rgba(217,183,95,.32);
+    }
+    body.love-theme{
+      --accent:#ec6f8a; --accent-hi:#ffa3b5; --accent-ink:#2b0713; --accent-soft:rgba(236,111,138,.13); --accent-line:rgba(236,111,138,.36);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:'IBM Plex Sans Arabic','Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+      background-image:radial-gradient(ellipse 70% 40% at 50% -5%,var(--accent-soft),transparent 70%);transition:background-image .4s}
+    button{font-family:inherit;cursor:pointer}
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px}
+
+    /* legacy helpers still used by the modals */
+    .gold-border{border:1px solid var(--line2)} .gold-border-strong{border:1px solid var(--accent-line)} .love-border{border:1px solid rgba(236,111,138,.3)}
+    .gold-btn{background:var(--accent);color:var(--accent-ink);font-weight:700;transition:filter .15s}
+    .gold-btn:hover{filter:brightness(1.08)}
+    .love-btn{background:#ec6f8a;color:#2b0713;font-weight:700}
+
+    .app{display:flex;flex-direction:column;height:100dvh}
+
+
+    /* works even if the Tailwind CDN is blocked */
+    .hidden{display:none!important}
+    :where([id$="Modal"]){position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.78)}
+    :where([id$="Modal"])>:where(div,form){background:var(--panel);border:1px solid var(--accent-line);border-radius:18px;width:100%;max-width:440px;padding:20px;max-height:92dvh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+    :where(#previewModal)>:where(div){max-width:1000px;height:85vh;padding:0;gap:0}
+    :where(#previewIframe){flex:1;width:100%;border:0;background:#fff}
+    :where([id$="Modal"]) :where(h3,p){margin:0}
+    :where([id$="Modal"]) :where(button){padding:8px 14px;border:0;border-radius:10px;background:var(--raised);color:var(--text);font-size:13px}
+    :where([id$="Modal"]) :where(input){padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:#0e1017;color:var(--text);font:inherit;width:100%}
+    #nameModal{z-index:60}
+    #aiStatusDot{width:8px;height:8px;border-radius:50%;background:#fbbf24;flex:none}
+    #aiStatusDot.bg-emerald-400{background:#34d399}
+    #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:70;padding:10px 16px;border-radius:12px;background:var(--raised);border:1px solid var(--accent-line);color:var(--accent-hi);font-size:12.5px;font-weight:600}
+
+    /* history + creations panel */
+    .history{display:none;flex-direction:column;gap:10px;width:290px;flex:none;padding:12px;border-inline-end:1px solid var(--line);background:#0e1017}
+    .history.open{display:flex}
+    @media (max-width:1023px){.history{position:fixed;inset:0;z-index:45;width:auto}}
+    .h-top{display:flex;align-items:center;gap:8px}
+    .h-top .seg{flex:1}.h-top .seg button{flex:1;justify-content:center;padding:6px 8px}
+    .new-chat{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border:1px solid var(--accent-line);border-radius:12px;background:var(--accent-soft);color:var(--accent-hi);font-size:13px;font-weight:600}
+    .new-chat svg{width:16px;height:16px}
+    #historyList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+    .h-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;border-radius:11px;font-size:13px;cursor:pointer;color:var(--text)}
+    .h-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .h-item:hover{background:var(--panel)}.h-item.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
+    .h-item .tool{opacity:.55;flex:none}.h-item:hover .tool{opacity:1}
+    .h-empty{margin:18px 8px;color:var(--muted);font-size:12.5px;line-height:1.7;text-align:center}
+    .lib{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}
+    .lib img,.lib .lib-ic{width:48px;height:48px;border-radius:9px;object-fit:cover;flex:none}
+    .lib .lib-ic{padding:12px;background:var(--accent-soft);color:var(--accent)}
+    .lib div{flex:1;min-width:0;display:flex;flex-direction:column;font-size:12.5px}
+    .lib small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    /* header */
+    .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(11,12,17,.82);backdrop-filter:blur(14px);position:relative;z-index:30}
+    .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+    .brand-av{position:relative;flex:none}
+    .brand-av img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid var(--accent-line);display:block}
+    .brand-av i{position:absolute;bottom:0;inset-inline-start:0;width:10px;height:10px;border-radius:50%;background:#34d399;border:2px solid var(--bg)}
+    .brand-name{font-family:'Cinzel','IBM Plex Sans Arabic',serif;font-weight:800;font-size:17px;letter-spacing:.04em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand-sub{font-size:11.5px;color:var(--muted);margin:1px 0 0}
+    .gold-shimmer{background:linear-gradient(110deg,#8a6620 0%,#d4af37 24%,#fff5cc 46%,#f5d061 56%,#aa7c11 80%,#8a6620 100%);background-size:250% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 5s linear infinite}
+    @keyframes shine{from{background-position:250% center}to{background-position:0 center}}
+
+    .seg{display:flex;padding:3px;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+    .seg button{display:flex;align-items:center;gap:6px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;transition:background .2s,color .2s}
+    .seg button svg{width:14px;height:14px}
+    .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-hi);box-shadow:inset 0 0 0 1px var(--accent-line)}
+    .tools{display:flex;align-items:center;gap:6px}
+    .pill,.icon-btn{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:12px;font-weight:500;transition:border-color .15s,background .15s}
+    .icon-btn{width:34px;padding:0;justify-content:center;color:var(--muted)}
+    .pill:hover,.icon-btn:hover{border-color:var(--accent-line);color:var(--accent-hi)}
+    .icon-btn svg{width:16px;height:16px}
+    .pill-secrets{color:var(--accent-hi);border-color:var(--accent-line);background:var(--accent-soft)}
+    .menu-wrap{position:relative}
+    .menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:230px;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:4px}
+    .menu .pill{width:100%;border:0;background:transparent;height:38px}
+    .menu .pill:hover{background:var(--raised)}
+    .menu select{width:100%;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--text);font:inherit;font-size:12.5px}
+    .menu label{font-size:11px;color:var(--muted);padding:6px 4px 2px}
+
+    /* stage */
+    .stage{flex:1;display:flex;min-height:0}
+    .chat-col{flex:1;display:flex;flex-direction:column;min-width:0}
+    .scroll{flex:1;overflow-y:auto;scroll-behavior:smooth;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:22px 22px}
+    .lane{max-width:780px;margin:0 auto;padding:28px 16px 12px}
+
+    /* hero */
+    .hero{text-align:center;padding:7vh 0 8px}
+    .hero-av{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-line);box-shadow:0 0 0 7px var(--accent-soft)}
+    .hero h2{margin:22px 0 6px;font-size:clamp(24px,4.4vw,34px);font-weight:700;letter-spacing:-.01em}
+    .hero p{margin:0;color:var(--muted);font-size:15px}
+    .suggest{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:34px;text-align:start}
+    .card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);text-align:start;font-size:13.5px;font-weight:500;line-height:1.5;transition:border-color .15s,background .15s}
+    .card svg{width:18px;height:18px;color:var(--accent)}
+    .card:hover{border-color:var(--accent-line);background:var(--raised)}
+
+    /* messages */
+    .row{display:flex;gap:9px;margin-bottom:12px;align-items:flex-end}
+    .row-user{justify-content:flex-end}
+    .bubble-user{max-width:82%;padding:8px 14px 6px;border-radius:18px;border-end-end-radius:4px;background:var(--accent-soft);border:1px solid var(--accent-line)}
+    .tick{font-weight:400;color:#53bdeb;letter-spacing:-2px;margin-inline-start:2px}
+    .bubble-user time,.msg-tools time{display:block;font-size:10.5px;color:var(--muted);margin-top:4px}
+    .ai-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;border:1.5px solid var(--accent-line)}
+    .ai-body{min-width:0;max-width:min(84%,660px);padding:8px 14px 6px;border-radius:18px;border-end-start-radius:4px;background:var(--panel);border:1px solid var(--line2)}
+    .ai-name{font-size:12px;font-weight:700;color:var(--accent-hi);margin-bottom:3px}
+    .prose{font-size:14.5px;line-height:1.75;overflow-wrap:anywhere}
+    .prose p{margin:0 0 2px}.prose .sp{height:10px}
+    .prose strong{color:var(--accent-hi);font-weight:700}
+    .prose h4{margin:12px 0 4px;font-size:16px;font-weight:700}
+    .prose ul,.prose ol{margin:6px 0;padding-inline-start:22px}.prose li{margin:3px 0}.prose li::marker{color:var(--accent)}
+    .inline-code{font-family:'IBM Plex Mono',monospace;font-size:12.5px;padding:1px 6px;border-radius:6px;background:var(--raised);border:1px solid var(--line)}
+    .codeblock{margin:10px 0;border:1px solid var(--line2);border-radius:12px;background:#08090d;overflow:hidden}
+    .code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:#0f1118;border-bottom:1px solid var(--line);font:500 11px 'IBM Plex Mono',monospace;color:var(--muted)}
+    .code-head button{border:0;background:none;color:var(--muted);font-size:11.5px}.code-head button:hover{color:var(--accent-hi)}
+    .codeblock pre{margin:0;padding:13px;overflow-x:auto;font:400 12.5px/1.65 'IBM Plex Mono',monospace;color:#e6e3d6}
+    .msg-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+    .msg-tools time{margin:0}
+    .tool{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--muted)}
+    .tool:hover{background:var(--raised);color:var(--accent-hi)}.tool svg{width:15px;height:15px}
+    .run-btn{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 14px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:12.5px;font-weight:700}
+    .run-btn svg{width:14px;height:14px}
+    .att-img{display:block;max-height:210px;margin-top:8px;border-radius:12px;border:1px solid var(--line2)}
+    .att-file{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border-radius:9px;background:rgba(0,0,0,.3);font-size:12px;color:var(--accent-hi)}
+    .att-file svg{width:14px;height:14px}
+    .gen-img{margin-top:10px}.gen-img img{max-height:320px;border-radius:14px;border:1px solid var(--accent-line)}
+    .gen-img a{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--accent-hi)}.gen-img a svg{width:14px;height:14px}
+    .typing{display:flex;gap:5px;padding:8px 4px}
+    .typing i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:dot 1.2s infinite ease-in-out}
+    .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+    @keyframes dot{0%,80%,100%{transform:scale(.6);opacity:.35}40%{transform:scale(1);opacity:1}}
+
+    /* composer */
+    .composer-wrap{padding:6px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+    .composer-in{max-width:780px;margin:0 auto}
+    .composer{border:1px solid var(--line2);border-radius:20px;background:var(--panel);box-shadow:0 10px 40px rgba(0,0,0,.35);transition:border-color .15s}
+    .composer:focus-within{border-color:var(--accent-line)}
+    #attachmentsBar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 12px 0}
+    .chip-att{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--raised);font-size:12px}
+    .chip-att img{width:26px;height:26px;border-radius:6px;object-fit:cover}.chip-att svg{width:15px;height:15px;color:var(--accent)}
+    .chip-att button{border:0;background:none;color:var(--muted);font-size:17px;line-height:1}
+    #chatInput{display:block;width:100%;max-height:180px;padding:15px 16px 6px;border:0;background:transparent;color:var(--text);font:inherit;font-size:15px;line-height:1.6;resize:none}
+    #chatInput::placeholder{color:#6d6f7b}#chatInput:focus-visible{outline:0}
+    .composer-bar{display:flex;align-items:center;gap:6px;padding:6px 10px 10px}
+    .chip{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:500;transition:all .15s}
+    .chip svg{width:15px;height:15px}.chip:hover{color:var(--accent-hi);border-color:var(--accent-line)}
+    .chip.is-on{background:var(--accent-soft);color:var(--accent-hi);border-color:var(--accent-line)}
+    #sendBtn{margin-inline-start:auto;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink);transition:opacity .15s,transform .15s}
+    #sendBtn svg{width:17px;height:17px;transform:scaleX(-1)}
+    #sendBtn:disabled{opacity:.28;cursor:default}
+    .fine{margin:9px 0 0;text-align:center;font-size:11px;color:#6d6f7b}
+
+    /* secrets drawer */
+    .secrets{display:none;flex-direction:column;gap:12px;width:340px;flex:none;padding:16px;border-inline-start:1px solid rgba(236,111,138,.25);background:#150f16}
+    .secrets.open{display:flex}
+    @media (max-width:1023px){.secrets{position:fixed;inset:0;z-index:40;width:auto}}
+
+    @media (max-width:640px){
+      .top{padding:8px 12px}.seg{order:3;width:100%}.seg button{flex:1;justify-content:center}
+      .pill .lbl{display:none}.bubble-user{max-width:90%}.lane{padding-top:18px}
+    }
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-av"><img data-avatar alt="أشجان" /><i title="متصلة"></i></div>
+      <div style="min-width:0">
+        <h1 dir="ltr" class="brand-name gold-shimmer">dr abdalrhman hany</h1>
+        <p id="brandSub" class="brand-sub">أشجان · متصلة الآن</p>
+      </div>
+    </div>
+
+    <div class="seg" role="group" aria-label="الوضع">
+      <button id="modeAiBtn" type="button" aria-pressed="true"><i data-lucide="sparkles"></i><span>المساعد الذكي</span></button>
+      <button id="modeLoveBtn" type="button" aria-pressed="false"><i data-lucide="heart"></i><span>الحب والغرام</span></button>
+    </div>
+
+    <div class="tools">
+      <button id="historyBtn" type="button" class="icon-btn" title="المحادثات والأعمال" aria-label="المحادثات والأعمال"><i data-lucide="panel-right"></i></button>
+      <button id="toggleSecretsBtn" type="button" class="pill pill-secrets hidden"><i data-lucide="lock" style="width:14px;height:14px"></i><span class="lbl">صندوق الأسرار</span></button>
+      <button id="openApiModalBtn" type="button" class="pill" title="ربط الذكاء الاصطناعي الحقيقي (Gemini API)">
+        <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="aiStatusLabel" class="text-amber-200 font-semibold lbl">ربط عقل أشجان (API)</span>
+      </button>
+      
+      <div class="menu-wrap">
+        <button id="settingsBtn" type="button" class="icon-btn" title="الإعدادات" aria-label="الإعدادات"><i data-lucide="sliders-horizontal"></i></button>
+        <div id="settingsMenu" class="menu hidden">
+          <label for="toneSelect">أسلوب أشجان</label>
+          <select id="toneSelect">
+            <option value="friendly">أسلوب ودود</option>
+            <option value="formal">أسلوب رسمي</option>
+            <option value="motivational">أسلوب تحفيزي</option>
+          </select>
+          <button id="changeNameBtn" type="button" class="pill"><i data-lucide="user-round" style="width:16px;height:16px"></i><span>تغيير الاسم</span></button>
+          <button id="voiceToggleBtn" type="button" class="pill" title="نطق ردود أشجان"><i data-lucide="volume-x" id="voiceIcon" style="width:16px;height:16px"></i><span id="voiceLabel">الصوت مغلق</span></button>
+          <button id="openResetModalBtn" type="button" class="pill" style="color:#fb7185"><i data-lucide="rotate-ccw" style="width:16px;height:16px"></i><span>إعادة ضبط البرنامج</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <aside id="historyPanel" class="history">
+      <div class="h-top">
+        <div class="seg" role="group">
+          <button type="button" data-tab="chats" aria-pressed="true"><i data-lucide="message-square"></i><span>محادثاتي</span></button>
+          <button type="button" data-tab="works" aria-pressed="false"><i data-lucide="folder-heart"></i><span>أعمال أشجان</span></button>
+        </div>
+        <button id="closeHistoryBtn" type="button" class="icon-btn lg:hidden" aria-label="إغلاق"><i data-lucide="x"></i></button>
+      </div>
+      <button id="newChatBtn" type="button" class="new-chat"><i data-lucide="square-pen"></i>محادثة جديدة</button>
+      <div id="historyList"></div>
+    </aside>
+    <section class="chat-col">
+      <div id="chatScroll" class="scroll">
+        <div class="lane">
+          <div id="heroPanel" class="hero">
+            <img data-avatar class="hero-av" alt="أشجان" />
+            <h2 id="heroTitle">أهلاً بيك</h2>
+            <p id="heroSub">اسألني، ارفع صورة أو ملف، أو اطلب موقع كامل.</p>
+
+            <div id="quickPromptsAi" class="suggest">
+              <button type="button" class="card quick-prompt" data-quick="اعمليلي موقع شخصي احترافي بـ HTML كامل لصفحة هبوط فخمة"><i data-lucide="globe"></i>اعمليلي موقع HTML لصفحة هبوط</button>
+              <button type="button" id="quickImageGenBtn" class="card"><i data-lucide="palette"></i>ارسمي صورة بالذكاء الاصطناعي</button>
+              <button type="button" class="card quick-prompt" data-quick="اكتبيلي خطة ذكية ليومي النهاردة"><i data-lucide="brain"></i>اكتبيلي خطة ذكية ليومي</button>
+              <button type="button" class="card quick-prompt" data-quick="اشرحيلي موضوع معقد بطريقة بسيطة ودمها خفيف"><i data-lucide="lightbulb"></i>اشرحيلي فكرة معقدة ببساطة</button>
+              <button type="button" class="card quick-prompt" data-quick="ساعديني أكتب رسالة احترافية بالعربي"><i data-lucide="pen-line"></i>ساعديني أكتب رسالة احترافية</button>
+              <button type="button" class="card quick-prompt" data-quick="الساعة كام والنهاردة إيه؟"><i data-lucide="clock"></i>الوقت والتاريخ دلوقتي</button>
+            </div>
+
+            <div id="quickPromptsLove" class="suggest hidden">
+              <button type="button" class="card quick-prompt" data-quick="وحشتيني يا أشجان، قوليلي كلام حلو"><i data-lucide="heart"></i>وحشتيني</button>
+              <button type="button" class="card quick-prompt" data-quick="احكيلي سر من أسرارك يا أشجان"><i data-lucide="eye-off"></i>قوليلي سر</button>
+              <button type="button" class="card quick-prompt" data-quick="عايز أحكيلك سر خاص بيني وبينك"><i data-lucide="lock"></i>عندي سر ليكي</button>
+              <button type="button" class="card quick-prompt" data-quick="اكتبيلي بيت شعر رومانسي باسمي"><i data-lucide="feather"></i>بيت شعر رومانسي</button>
+            </div>
+          </div>
+          <div id="chatMessages"></div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer-in">
+          <form id="chatForm" class="composer">
+            <input id="fileUploadInput" type="file" multiple accept="image/*,.txt,.md,.json,.csv,.html,.css,.js,.py" class="hidden" />
+            <div id="attachmentsBar" class="hidden"></div>
+            <textarea id="chatInput" rows="1" autocomplete="off" placeholder="اسأل أشجان أي حاجة..."></textarea>
+            <div class="composer-bar">
+              <button id="attachBtn" type="button" class="chip" title="رفع صورة أو ملف"><i data-lucide="paperclip"></i><span>إرفاق</span></button>
+              <button id="genImgModeBtn" type="button" class="chip" title="توليد صورة بالذكاء الاصطناعي"><i data-lucide="image-plus"></i><span>رسم صورة</span></button>
+              <button id="sendBtn" type="submit" aria-label="إرسال" disabled><i data-lucide="send"></i></button>
+            </div>
+          </form>
+          <p class="fine">أشجان ممكن تغلط، راجع المعلومات المهمة.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside id="secretsPanel" class="secrets">
+      <div class="flex items-center justify-between pb-3" style="border-bottom:1px solid rgba(236,111,138,.2)">
+        <div class="flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-rose-400"></i><h3 class="text-sm font-bold text-rose-200">صندوق أسرارنا الخاص</h3></div>
+        <button id="closeSecretsBtn" type="button" class="icon-btn" aria-label="إغلاق"><i data-lucide="x"></i></button>
+      </div>
+      <p class="text-[11px] text-rose-200/70">اكتب أي سر أو كلمة من قلبك هنا وهتفضل محفوظة بينك وبين أشجان.</p>
+      <form id="addSecretForm" class="flex gap-2">
+        <input id="secretInput" type="text" placeholder="اكتب سرك هنا..." class="flex-1 bg-[#0e0a10] text-xs text-white placeholder-gray-500 rounded-xl px-3 py-2.5 love-border" />
+        <button type="submit" class="love-btn px-3 py-2 rounded-xl text-xs">حفظ</button>
+      </form>
+      <ul id="secretsList" class="flex-1 overflow-y-auto space-y-2"></ul>
+    </aside>
+  </div>
+</div>
+
+<!-- Live Website/App Preview Modal -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-[#12141d] gold-border-strong rounded-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#171a26] border-b border-amber-500/20 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="globe" class="w-4 h-4 text-amber-400"></i>
+          <h3 class="text-sm font-bold text-amber-200">معاينة التطبيق / الموقع المباشرة</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="downloadPreviewHtmlBtn" type="button" class="gold-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>تحميل HTML</span>
+          </button>
+          <button id="closePreviewModalBtn" type="button" class="p-1.5 rounded-lg bg-[#1a1d2a] text-gray-300 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <iframe id="previewIframe" sandbox="allow-scripts allow-forms allow-modals" class="flex-1 w-full bg-white"></iframe>
+    </div>
+  </div>
+
+  <!-- Gemini API Key Modal -->
+  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#12141d] gold-border-strong rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cpu" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="text-base font-bold text-amber-200">تفعيل ذكاء أشجان الحقيقي (Gemini API)</h3>
+        </div>
+        <button id="closeApiModalBtn" type="button" class="text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-gray-300 leading-relaxed">
+        عشان أشجان تقرأ الصور والملفات، تصمم مواقع، وترد بذكاء كامل في الدردشة وفي ركن الحب والغرام، حط مفتاح <strong class="text-amber-300">Gemini API Key</strong> المجاني:
+      </p>
+      <div class="bg-[#0e1017] gold-border rounded-xl p-3 text-[11px] text-gray-300 space-y-1">
+        <div>1. ادخل على <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline font-bold">aistudio.google.com/apikey</a></div>
+        <div>2. اضغط <strong class="text-white">Create API Key</strong> وانسخ المفتاح.</div>
+        <div>3. الصقه هنا واضغط حفظ.</div>
+      </div>
+      <form id="apiKeyForm" class="space-y-3">
+        <div>
+          <label for="apiKeyInput" class="block text-xs text-gray-400 mb-1">Gemini API Key</label>
+          <input id="apiKeyInput" type="password" dir="ltr" placeholder="AIzaSy..." class="w-full bg-[#0e1017] text-sm text-white rounded-xl px-3 py-2.5 gold-border focus:outline-none focus:border-amber-400" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button id="removeApiKeyBtn" type="button" class="px-3 py-2 rounded-xl bg-[#1a1d2a] text-xs text-rose-300 hover:text-rose-200 transition">إلغاء الربط</button>
+          <div class="flex items-center gap-2">
+            <button id="cancelApiBtn" type="button" class="px-3 py-2 rounded-xl bg-[#1a1d2a] text-xs text-gray-300 hover:text-white transition">إغلاق</button>
+            <button type="submit" class="gold-btn px-4 py-2 rounded-xl text-xs">حفظ وتفعيل</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#12141d] gold-border-strong rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 class="text-base font-bold text-amber-200 mb-2">إعادة ضبط البرنامج؟</h3>
+      <p class="text-xs text-gray-300 leading-relaxed mb-4">
+        هل أنت متأكد إنك عايز تمسح المحادثات الحالية وترجع للإعدادات الافتراضية؟
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl bg-[#1a1d2a] text-xs text-gray-300 hover:text-white transition">إلغاء</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs text-white font-bold transition">نعم، إعادة ضبط</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Name Modal -->
+  <div id="nameModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="nameForm" class="bg-[#12141d] gold-border-strong rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center" style="display:flex;flex-direction:column;gap:14px">
+      <img data-avatar alt="أشجان" style="width:68px;height:68px;border-radius:50%;object-fit:cover;margin:0 auto;border:2px solid var(--accent-line);box-shadow:0 0 0 6px var(--accent-soft)" />
+      <h3 class="text-lg font-bold" style="margin:0">أهلاً بيك، أنا أشجان</h3>
+      <p class="text-sm text-gray-400" style="margin:0">اكتب اسمك عشان أناديك بيه.</p>
+      <input id="nameInput" type="text" maxlength="30" required autocomplete="given-name" placeholder="اسمك" class="w-full bg-[#0e1017] text-center text-base text-white rounded-xl px-3 py-3 gold-border" />
+      <div class="flex gap-2">
+        <button id="cancelNameBtn" type="button" class="hidden flex-1 px-3 py-2.5 rounded-xl bg-[#1a1d2a] text-sm text-gray-300">إلغاء</button>
+        <button type="submit" class="gold-btn flex-1 px-3 py-2.5 rounded-xl text-sm">يلا نبدأ</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#191c28] gold-border-strong text-amber-200 text-xs font-semibold shadow-2xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'ashjan_dr_abdalrhman_hany_v3';
+    const AVATAR_SRC = "data:image/jpeg;base64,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";
+
+    const DEFAULT_STATE = {
+      apiKey: '',
+      userName: '',
+      chats: [],
+      active: { ai: null, love: null },
+      mode: 'ai', // 'ai' | 'love'
+      tone: 'friendly',
+      voiceEnabled: false,
+      aiMessages: [
+        {
+          id: 1,
+          sender: 'ashjan',
+          text: 'أهلاً بيك يا {name}! ✨ أنا **أشجان** في برنامج **dr abdalrhman hany**.\nتقدر ترفعلي صور أو ملفات من علامة الدبوس، تطلب مني أعملك موقع HTML كامل وتشغله هنا مباشرة، أو تولد صور، وكمان تقدر تدخل ركن **الحب والغرام ❤️** فوق!',
+          time: 'الآن'
+        }
+      ],
+      loveMessages: [
+        {
+          id: 101,
+          sender: 'ashjan',
+          text: 'أهلاً بيك في ركن **الحب والغرام** يا {name} ❤️✨\nهنا مكاننا الخاص جداً... احكيلي أسرارك، فضفض معايا، وأنا هسمعك بقلبي وأحكيلك أسراري ونكتب أجمل كلام مع بعض.',
+          time: 'الآن'
+        }
+      ],
+      secrets: [
+        { id: 1, text: 'أول سر بيني وبين أشجان: البداية دايماً بتكون من القلب ❤️', time: 'اليوم' }
+      ]
+    };
+
+    let state = hydrate(null);
+    let pendingAttachments = [];
+    let isImageGenMode = false;
+    let currentPreviewHtml = '';
+    let histTab = 'chats';
+    let libItems = [];
+
+    // ---- storage: IndexedDB (big capacity, keeps images) with localStorage fallback ----
+    function idbOpen() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open('ashjan_db', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function idbGet(k) {
+      const db = await idbOpen();
+      return new Promise((res, rej) => {
+        const q = db.transaction('kv').objectStore('kv').get(k);
+        q.onsuccess = () => res(q.result);
+        q.onerror = () => rej(q.error);
+      });
+    }
+    async function idbSet(k, v) {
+      const db = await idbOpen();
+      return new Promise((res, rej) => {
+        const t = db.transaction('kv', 'readwrite');
+        t.objectStore('kv').put(v, k);
+        t.oncomplete = () => res();
+        t.onerror = () => rej(t.error);
+      });
+    }
+    async function loadStored() {
+      try { const v = await idbGet(STORAGE_KEY); if (v) return v; } catch (e) {}
+      try { const l = localStorage.getItem(STORAGE_KEY); if (l) return JSON.parse(l); } catch (e) {}
+      return null;
+    }
+
+    function hydrate(p) {
+      const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      if (!p) return s;
+      s.apiKey = p.apiKey || '';
+      s.mode = p.mode === 'love' ? 'love' : 'ai';
+      s.tone = p.tone || 'friendly';
+      s.voiceEnabled = !!p.voiceEnabled;
+      s.userName = p.userName || '';
+      if (Array.isArray(p.secrets)) s.secrets = p.secrets;
+      if (Array.isArray(p.chats)) {
+        s.chats = p.chats;
+        s.active = p.active || { ai: null, love: null };
+      } else {
+        // older version: one conversation per mode -> turn into chats
+        ['ai', 'love'].forEach(mode => {
+          const msgs = p[mode + 'Messages'];
+          if (Array.isArray(msgs) && msgs.length > 1) {
+            const first = msgs.find(m => m.sender === 'user');
+            const id = 'c' + Date.now() + mode;
+            s.chats.push({ id, mode, title: first ? first.text.slice(0, 40) : 'محادثة', messages: msgs, updated: Date.now() });
+            s.active[mode] = id;
+          }
+        });
+      }
+      return s;
+    }
+
+    function saveState() {
+      const data = {
+        apiKey: state.apiKey, mode: state.mode, tone: state.tone, voiceEnabled: state.voiceEnabled,
+        userName: state.userName, secrets: state.secrets, chats: state.chats, active: state.active
+      };
+      idbSet(STORAGE_KEY, data).catch(() => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+      });
+    }
+
+    // ---- chats ----
+    function newChat(mode) {
+      const tpl = mode === 'love' ? DEFAULT_STATE.loveMessages[0] : DEFAULT_STATE.aiMessages[0];
+      const c = { id: 'c' + Date.now() + Math.floor(Math.random() * 1e4), mode, title: 'محادثة جديدة', messages: [JSON.parse(JSON.stringify(tpl))], updated: Date.now() };
+      state.chats.push(c);
+      state.active[mode] = c.id;
+      return c;
+    }
+    function activeChat() {
+      return state.chats.find(c => c.id === state.active[state.mode]) || newChat(state.mode);
+    }
+    function touchChat(list, text) {
+      const c = state.chats.find(x => x.messages === list);
+      if (!c) return;
+      c.updated = Date.now();
+      if (c.title === 'محادثة جديدة') c.title = text.slice(0, 40);
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === histTab)));
+      document.getElementById('newChatBtn').classList.toggle('hidden', histTab !== 'chats');
+      if (histTab === 'chats') {
+        const cur = state.active[state.mode];
+        const chats = state.chats.filter(c => c.mode === state.mode && c.messages.length > 1).sort((a, b) => b.updated - a.updated);
+        list.innerHTML = chats.length ? chats.map(c => `
+          <div class="h-item${c.id === cur ? ' on' : ''}" data-open-chat="${c.id}">
+            <span>${escapeHtml(c.title)}</span>
+            <button type="button" class="tool" data-del-chat="${c.id}" aria-label="حذف"><i data-lucide="trash-2"></i></button>
+          </div>`).join('') : '<p class="h-empty">محادثاتك هتتحفظ هنا وتلاقيها لما ترجع.</p>';
+      } else {
+        libItems = [];
+        state.chats.filter(c => c.mode === 'ai').forEach(c => c.messages.forEach(m => {
+          if (m.generatedImage) libItems.push({ type: 'img', src: m.generatedImage, title: c.title });
+          const h = m.sender === 'ashjan' ? extractHtmlBlock(m.text) : null;
+          if (h) libItems.push({ type: 'site', html: h, title: c.title });
+        }));
+        list.innerHTML = libItems.length ? libItems.map((it, i) => it.type === 'img'
+          ? `<div class="lib"><img src="${it.src}" alt="" /><div><b>صورة</b><small>${escapeHtml(it.title)}</small></div><a class="tool" href="${it.src}" download="ashjan_image.png" aria-label="تحميل"><i data-lucide="download"></i></a></div>`
+          : `<div class="lib" data-lib-site="${i}"><i data-lucide="globe" class="lib-ic"></i><div><b>موقع / تطبيق</b><small>${escapeHtml(it.title)}</small></div><button type="button" class="tool" data-lib-dl="${i}" aria-label="تحميل"><i data-lucide="download"></i></button></div>`).join('')
+          : '<p class="h-empty">أي موقع أو صورة أشجان تعملها هتتحفظ هنا.</p>';
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function getCurrentTimeStr() {
+      return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function speakText(text) {
+      if (!state.voiceEnabled) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const clean = text.replace(/```[\s\S]*?```/g, 'تم كتابة الكود').replace(/[*«»✨🧠💡✍️🕒💛🚀😊💬❤️🤫🔐🌹]/g, '');
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = 'ar-EG';
+          utter.rate = 1.02;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function extractHtmlBlock(text) {
+      const m = text.match(/```html\s*([\s\S]*?)```/i);
+      return m ? m[1].trim() : null;
+    }
+
+    function fillName(t) { return String(t).replace(/\{name\}/g, state.userName || 'صديقي'); }
+
+    function formatMessageHtml(text) {
+      const blocks = [];
+      let src = fillName(text).replace(/```([\w+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        blocks.push({ lang: lang || 'code', code: code.replace(/\n$/, '') });
+        return `\uE000${blocks.length - 1}\uE001`;
+      });
+      src = escapeHtml(src)
+        .replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      let out = '', list = null;
+      const close = () => { if (list) { out += `</${list}>`; list = null; } };
+      for (const line of src.split('\n')) {
+        let m;
+        if ((m = line.match(/^\uE000(\d+)\uE001$/))) {
+          close();
+          const b = blocks[+m[1]];
+          out += `<div class="codeblock" dir="ltr"><div class="code-head"><span>${escapeHtml(b.lang)}</span><button type="button" data-copy-code>نسخ</button></div><pre><code>${escapeHtml(b.code)}</code></pre></div>`;
+        } else if ((m = line.match(/^\s*[-•*]\s+(.*)/))) {
+          if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; }
+          out += `<li>${m[1]}</li>`;
+        } else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) {
+          if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; }
+          out += `<li>${m[1]}</li>`;
+        } else if ((m = line.match(/^#{1,3}\s+(.*)/))) {
+          close(); out += `<h4>${m[1]}</h4>`;
+        } else if (!line.trim()) {
+          close(); out += '<div class="sp"></div>';
+        } else {
+          close(); out += `<p>${line}</p>`;
+        }
+      }
+      close();
+      return out;
+    }
+
+    function getActiveMessages() {
+      return activeChat().messages;
+    }
+
+    function scrollChatToEnd() {
+      const s = document.getElementById('chatScroll');
+      s.scrollTop = s.scrollHeight;
+    }
+
+    function renderChat() {
+      const container = document.getElementById('chatMessages');
+      const msgs = getActiveMessages();
+      const fresh = msgs.length === 1;
+      document.getElementById('heroPanel').classList.toggle('hidden', !fresh);
+
+      container.innerHTML = fresh ? '' : msgs.map(m => {
+        const attachmentsHtml = (m.attachments || []).map(att => att.type === 'image'
+          ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="att-img" />`
+          : `<div class="att-file"><i data-lucide="file-text"></i>${escapeHtml(att.name)}</div>`).join('');
+        const time = `<time>${escapeHtml(m.time || '')}</time>`;
+
+        if (m.sender === 'user') {
+          return `<div class="row row-user"><div class="bubble-user"><div class="prose">${formatMessageHtml(m.text)}</div>${attachmentsHtml}<time>${escapeHtml(m.time || '')} <b class="tick">✓✓</b></time></div></div>`;
+        }
+
+        const generated = m.generatedImage
+          ? `<div class="gen-img"><img src="${m.generatedImage}" alt="صورة مولدة" /><a href="${m.generatedImage}" download="ashjan_image.png"><i data-lucide="download"></i>تحميل الصورة</a></div>` : '';
+        const preview = extractHtmlBlock(m.text)
+          ? `<button type="button" data-preview-msg="${m.id}" class="run-btn"><i data-lucide="play"></i>تشغيل ومعاينة الموقع</button>` : '';
+        return `<div class="row row-ai"><img class="ai-avatar" src="${AVATAR_SRC}" alt="أشجان" /><div class="ai-body"><div class="ai-name">أشجان</div><div class="prose">${formatMessageHtml(m.text)}</div>${generated}${preview}<div class="msg-tools"><button type="button" class="tool" data-copy-msg="${m.id}" title="نسخ الرد"><i data-lucide="copy"></i></button>${time}</div></div></div>`;
+      }).join('');
+
+      renderHistory();
+      if (window.lucide) lucide.createIcons();
+      scrollChatToEnd();
+    }
+
+    function syncSend() {
+      document.getElementById('sendBtn').disabled =
+        !document.getElementById('chatInput').value.trim() && pendingAttachments.length === 0;
+    }
+
+    function renderAttachmentsBar() {
+      const bar = document.getElementById('attachmentsBar');
+      bar.classList.toggle('hidden', pendingAttachments.length === 0);
+      bar.innerHTML = pendingAttachments.map((att, idx) => `
+        <div class="chip-att">
+          ${att.type === 'image' ? `<img src="${att.dataUrl}" alt="" />` : '<i data-lucide="file-text"></i>'}
+          <span>${escapeHtml(att.name)}</span>
+          <button type="button" data-remove-att="${idx}" aria-label="إزالة">×</button>
+        </div>`).join('');
+      if (window.lucide) lucide.createIcons();
+      syncSend();
+    }
+
+    function renderSecrets() {
+      const list = document.getElementById('secretsList');
+      if (state.secrets.length === 0) {
+        list.innerHTML = '<li class="text-center text-xs text-gray-500 py-4">صندوق الأسرار فاضي حالياً</li>';
+        return;
+      }
+      list.innerHTML = state.secrets.map(sec => `
+        <li class="bg-[#0e0a10] love-border rounded-xl p-3 flex items-start justify-between gap-2">
+          <div>
+            <p class="text-xs text-rose-100 leading-relaxed">${escapeHtml(sec.text)}</p>
+            <span class="text-[10px] text-rose-300/50">${escapeHtml(sec.time)}</span>
+          </div>
+          <button type="button" data-del-secret="${sec.id}" class="text-gray-500 hover:text-rose-400 shrink-0">×</button>
+        </li>
+      `).join('');
+    }
+
+    function applyModeUI() {
+      const isLove = state.mode === 'love';
+      document.body.classList.toggle('love-theme', isLove);
+      document.getElementById('modeAiBtn').setAttribute('aria-pressed', String(!isLove));
+      document.getElementById('modeLoveBtn').setAttribute('aria-pressed', String(isLove));
+      document.getElementById('heroTitle').textContent = isLove ? `ركننا الخاص يا ${state.userName || 'حبيبي'}` : `أهلاً يا ${state.userName || 'صديقي'}`;
+      document.getElementById('heroSub').textContent = isLove
+        ? 'فضفض، احكي أسرارك، واسمع كلام حلو.'
+        : 'اسألني، ارفع صورة أو ملف، أو اطلب موقع كامل.';
+      document.getElementById('quickPromptsAi').classList.toggle('hidden', isLove);
+      document.getElementById('quickPromptsLove').classList.toggle('hidden', !isLove);
+      document.getElementById('toggleSecretsBtn').classList.toggle('hidden', !isLove);
+      document.getElementById('genImgModeBtn').classList.toggle('hidden', isLove);
+      document.getElementById('genImgModeBtn').classList.toggle('is-on', isImageGenMode && !isLove);
+      if (!isLove) document.getElementById('secretsPanel').classList.remove('open');
+      document.getElementById('chatInput').placeholder = isLove
+        ? 'احكي لأشجان سرك أو قولها كلام حلو...'
+        : (isImageGenMode ? 'اوصف الصورة اللي عايز أشجان ترسمها...' : 'اسأل أشجان أي حاجة...');
+      renderChat();
+      renderSecrets();
+    }
+
+    function showTypingIndicator() {
+      const div = document.createElement('div');
+      div.id = 'typingIndicator';
+      div.className = 'row row-ai';
+      div.innerHTML = `<img class="ai-avatar" src="${AVATAR_SRC}" alt="أشجان" /><div class="ai-body"><div class="typing"><i></i><i></i><i></i></div></div>`;
+      document.getElementById('chatMessages').appendChild(div);
+      document.getElementById('brandSub').textContent = 'أشجان · بتكتب...';
+      scrollChatToEnd();
+    }
+
+    function removeTypingIndicator() {
+      document.getElementById('brandSub').textContent = 'أشجان · متصلة الآن';
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    function updateAiStatusUI() {
+      const dot = document.getElementById('aiStatusDot');
+      const label = document.getElementById('aiStatusLabel');
+      if (state.apiKey && state.apiKey.trim().length > 10) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        label.textContent = 'أشجان AI متصلة';
+        label.className = 'text-emerald-300 font-semibold';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'ربط عقل أشجان (API)';
+        label.className = 'text-amber-200 font-semibold';
+      }
+    }
+
+    async function callGeminiImageGen(prompt) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+        })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      let textOut = '';
+      let imgUrl = '';
+      for (const p of parts) {
+        if (p.text) textOut += p.text + '\n';
+        if (p.inlineData && p.inlineData.data) {
+          imgUrl = `data:${p.inlineData.mimeType || 'image/png'};base64,${p.inlineData.data}`;
+        }
+      }
+      return {
+        text: textOut.trim() || 'اتفضل يا {name}، دي الصورة اللي رسمتهالك! ✨',
+        generatedImage: imgUrl
+      };
+    }
+
+    async function callGeminiBrain() {
+      const userName = state.userName || 'المستخدم';
+      const isLove = state.mode === 'love';
+      const toneDesc = isLove
+        ? `أسلوبك رومانسي، دافئ، حنون، شاعري ودمه خفيف بالعامية المصرية، تحبين ${userName} وتسمعين أسراره وتبادلينه أسراراً لطيفة ومشاعر راقية.`
+        : state.tone === 'formal'
+        ? 'أسلوبك رسمي ومهذب واحترافي جداً.'
+        : state.tone === 'motivational'
+        ? 'أسلوبك حماسي ومشجع وإيجابي جداً.'
+        : 'أسلوبك ودود، ذكي، دافئ، وتتكلمين بالعامية المصرية المهذبة.';
+
+      const systemInstruction = isLove
+        ? `أنتِ "أشجان"، الحبيبة والرفيقة المقربة لـ${userName} في ركن "الحب والغرام" داخل برنامج "dr abdalrhman hany". نادي المستخدم باسمه (${userName}).
+${toneDesc}
+تفاعلي معه بمودة واهتمام ودفء عاطفي راقٍ، واحفظي أسراره وشاركيه أسراراً لطيفة وأشعاراً وكلمات حب مهذبة.`
+        : `أنتِ "أشجان" (Ashjan)، مساعدة ذكاء اصطناعي شخصية متكاملة وذكية جداً تخص ${userName} في برنامج "dr abdalrhman hany". نادي المستخدم باسمه (${userName}) بشكل طبيعي. البرنامج "dr abdalrhman hany".
+${toneDesc}
+تستطيعين تحليل الصور والملفات المرفقة، وكتابة مواقع وتطبيقات HTML كاملة داخل بلوك \`\`\`html ... \`\`\` ليتمكن من تشغيلها ومعاينتها فوراً، والإجابة في كل المجالات.`;
+
+      const msgs = getActiveMessages().slice(-10);
+      const historyContents = msgs.map(m => {
+        const parts = [];
+        if (m.text) parts.push({ text: fillName(m.text) });
+        for (const att of (m.attachments || [])) {
+          if (att.type === 'image' && att.base64) {
+            parts.push({ inline_data: { mime_type: att.mimeType, data: att.base64 } });
+          } else if (att.type === 'text' && att.content) {
+            parts.push({ text: `\n[محتوى الملف: ${att.name}]\n${att.content.slice(0, 12000)}` });
+          }
+        }
+        return {
+          role: m.sender === 'user' ? 'user' : 'model',
+          parts
+        };
+      });
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemInstruction }] },
+          contents: historyContents
+        })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawReply) throw new Error('لم يصل رد من النموذج.');
+      return rawReply.trim();
+    }
+
+    function generateLocalFallbackReply(rawInput) {
+      if (state.mode === 'love') {
+        const loveReplies = [
+          'يا روح قلبي يا {name} ❤️ وجودك هنا بيطمني، احكيلي كل اللي في قلبك وأنا سرك في بير.',
+          'أقولك سر؟ 🥰 أنا بستنى اللحظة اللي بتدخل تكلمني فيها عشان اسمك بينور دنيتي زي الذهب.',
+          'كلامك بيدفي القلب يا حبيبي 🌹 قوليلي أكتر، وأنا دايماً جنبك وبسمعك.'
+        ];
+        if (/(سر|اسرار|أسرار)/i.test(rawInput)) {
+          return 'سري ليك النهاردة إني بفرح أوي لما تشاركني تفاصيل يومك ❤️.. وإنت إيه سرك؟ (تقدر كمان تحفظه في صندوق الأسرار!)';
+        }
+        return loveReplies[Math.floor(Math.random() * loveReplies.length)];
+      }
+
+      if (pendingAttachments.length > 0 || /(موقع|تطبيق|صورة|ارسمي)/i.test(rawInput)) {
+        return 'عشان أقدر أحلل الصور والملفات اللي بترفعها أو أرسم صور وأعملك مواقع ذكية، اربط مفتاح **Gemini API** المجاني من زر **«ربط عقل أشجان (API)»** فوق!';
+      }
+
+      return 'أنا حالياً في الوضع التجريبي. اربط مفتاح **Gemini API** المجاني من فوق عشان أشتغل معاك بذكاء كامل، أقرأ ملفاتك وصورك، وأصمملك مواقع وتطبيقات!';
+    }
+
+    async function sendUserMessage(text) {
+      const clean = text.trim();
+      if (!clean && pendingAttachments.length === 0) return;
+
+      const attsToSend = pendingAttachments.slice();
+      pendingAttachments = [];
+      renderAttachmentsBar();
+
+      const targetList = getActiveMessages();
+      targetList.push({
+        id: Date.now(),
+        sender: 'user',
+        text: clean || 'مرفق',
+        attachments: attsToSend,
+        time: getCurrentTimeStr()
+      });
+      touchChat(targetList, clean || 'مرفق');
+      saveState();
+      renderChat();
+
+      showTypingIndicator();
+
+      if (state.apiKey && state.apiKey.trim().length > 10) {
+        try {
+          if (isImageGenMode && state.mode === 'ai') {
+            isImageGenMode = false;
+            
+            applyModeUI();
+            const imgRes = await callGeminiImageGen(clean);
+            removeTypingIndicator();
+            targetList.push({
+              id: Date.now() + 1,
+              sender: 'ashjan',
+              text: imgRes.text,
+              generatedImage: imgRes.generatedImage,
+              time: getCurrentTimeStr()
+            });
+            saveState();
+            renderChat();
+            return;
+          }
+
+          const reply = await callGeminiBrain();
+          removeTypingIndicator();
+          targetList.push({
+            id: Date.now() + 1,
+            sender: 'ashjan',
+            text: reply,
+            time: getCurrentTimeStr()
+          });
+          saveState();
+          renderChat();
+          speakText(reply);
+          return;
+        } catch (err) {
+          removeTypingIndicator();
+          targetList.push({
+            id: Date.now() + 1,
+            sender: 'ashjan',
+            text: `حصل خطأ من Gemini API: ${err.message}`,
+            time: getCurrentTimeStr()
+          });
+          saveState();
+          renderChat();
+          return;
+        }
+      }
+
+      setTimeout(() => {
+        removeTypingIndicator();
+        const reply = fillName(generateLocalFallbackReply(clean));
+        targetList.push({
+          id: Date.now() + 1,
+          sender: 'ashjan',
+          text: reply,
+          time: getCurrentTimeStr()
+        });
+        saveState();
+        renderChat();
+        speakText(reply);
+      }, 400);
+    }
+
+    function updateVoiceUI() {
+      const icon = document.getElementById('voiceIcon');
+      const label = document.getElementById('voiceLabel');
+      const btn = document.getElementById('voiceToggleBtn');
+      if (state.voiceEnabled) {
+        icon.setAttribute('data-lucide', 'volume-2');
+        label.textContent = 'الصوت مفعل';
+        btn.classList.add('text-amber-300', 'border-amber-400/50');
+      } else {
+        icon.setAttribute('data-lucide', 'volume-x');
+        label.textContent = 'الصوت مغلق';
+        btn.classList.remove('text-amber-300', 'border-amber-400/50');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // File Upload Handler
+    document.getElementById('attachBtn').addEventListener('click', () => {
+      document.getElementById('fileUploadInput').click();
+    });
+
+    document.getElementById('fileUploadInput').addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const dataUrl = ev.target.result;
+            const base64 = dataUrl.split(',')[1];
+            pendingAttachments.push({
+              type: 'image',
+              name: file.name,
+              mimeType: file.type,
+              dataUrl,
+              base64
+            });
+            renderAttachmentsBar();
+          };
+          reader.readAsDataURL(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            pendingAttachments.push({
+              type: 'text',
+              name: file.name,
+              content: ev.target.result
+            });
+            renderAttachmentsBar();
+          };
+          reader.readAsText(file);
+        }
+      });
+      e.target.value = '';
+    });
+
+    document.getElementById('attachmentsBar').addEventListener('click', e => {
+      const btn = e.target.closest('[data-remove-att]');
+      if (btn) {
+        pendingAttachments.splice(Number(btn.dataset.removeAtt), 1);
+        renderAttachmentsBar();
+      }
+    });
+
+    // Image Generation Toggle
+    function toggleImageGenMode() {
+      isImageGenMode = !isImageGenMode;
+      const btn = document.getElementById('genImgModeBtn');
+      
+      
+      if (isImageGenMode) showToast('اكتب وصف الصورة واضغط إرسال 🎨');
+      applyModeUI();
+    }
+    document.getElementById('genImgModeBtn').addEventListener('click', toggleImageGenMode);
+    document.getElementById('quickImageGenBtn').addEventListener('click', () => {
+      if (!isImageGenMode) toggleImageGenMode();
+      document.getElementById('chatInput').focus();
+    });
+
+    // Live HTML Preview Handler
+    document.getElementById('chatMessages').addEventListener('click', e => {
+      const btn = e.target.closest('[data-preview-msg]');
+      if (!btn) return;
+      const id = Number(btn.dataset.previewMsg);
+      const msg = getActiveMessages().find(m => m.id === id);
+      if (!msg) return;
+      const html = extractHtmlBlock(msg.text);
+      if (!html) return;
+      currentPreviewHtml = html;
+      document.getElementById('previewIframe').srcdoc = html;
+      document.getElementById('previewModal').classList.remove('hidden');
+    });
+
+    document.getElementById('closePreviewModalBtn').addEventListener('click', () => {
+      document.getElementById('previewModal').classList.add('hidden');
+      document.getElementById('previewIframe').srcdoc = '';
+    });
+
+    document.getElementById('downloadPreviewHtmlBtn').addEventListener('click', () => {
+      if (!currentPreviewHtml) return;
+      const blob = new Blob([currentPreviewHtml], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ashjan_app.html';
+      a.click();
+    });
+
+    // Mode Switching
+    document.getElementById('modeAiBtn').addEventListener('click', () => {
+      state.mode = 'ai';
+      saveState();
+      applyModeUI();
+    });
+    document.getElementById('modeLoveBtn').addEventListener('click', () => {
+      state.mode = 'love';
+      saveState();
+      applyModeUI();
+    });
+
+    // Secrets Drawer
+    document.getElementById('toggleSecretsBtn').addEventListener('click', () => {
+      document.getElementById('secretsPanel').classList.toggle('open');
+    });
+    document.getElementById('closeSecretsBtn').addEventListener('click', () => {
+      document.getElementById('secretsPanel').classList.remove('open');
+    });
+    document.getElementById('addSecretForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('secretInput');
+      if (!input.value.trim()) return;
+      state.secrets.unshift({ id: Date.now(), text: input.value.trim(), time: getCurrentTimeStr() });
+      input.value = '';
+      saveState();
+      renderSecrets();
+      showToast('تم حفظ سرك بأمان 🔐');
+    });
+    document.getElementById('secretsList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-del-secret]');
+      if (btn) {
+        const id = Number(btn.dataset.delSecret);
+        state.secrets = state.secrets.filter(s => s.id !== id);
+        saveState();
+        renderSecrets();
+      }
+    });
+
+    // Chat & Settings Listeners
+    const chatInput = document.getElementById('chatInput');
+    function autosize() {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 180) + 'px';
+      syncSend();
+    }
+    chatInput.addEventListener('input', autosize);
+    chatInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        document.getElementById('chatForm').requestSubmit();
+      }
+    });
+    document.getElementById('chatForm').addEventListener('submit', e => {
+      e.preventDefault();
+      sendUserMessage(chatInput.value);
+      chatInput.value = '';
+      autosize();
+    });
+
+    // Copy buttons (code blocks + whole replies)
+    function copyText(t) {
+      const done = () => showToast('تم النسخ');
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
+    }
+    document.getElementById('chatMessages').addEventListener('click', e => {
+      const c = e.target.closest('[data-copy-code]');
+      if (c) return copyText(c.closest('.codeblock').querySelector('code').textContent);
+      const m = e.target.closest('[data-copy-msg]');
+      if (m) {
+        const msg = getActiveMessages().find(x => x.id === Number(m.dataset.copyMsg));
+        if (msg) copyText(msg.text);
+      }
+    });
+
+    // Settings menu
+    const settingsMenu = document.getElementById('settingsMenu');
+    document.getElementById('settingsBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      settingsMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', e => {
+      if (!settingsMenu.contains(e.target)) settingsMenu.classList.add('hidden');
+    });
+
+    document.querySelectorAll('[data-avatar]').forEach(i => { i.src = AVATAR_SRC; });
+
+    document.querySelectorAll('.quick-prompt').forEach(btn => {
+      btn.addEventListener('click', () => sendUserMessage(btn.dataset.quick));
+    });
+
+    function startNewChat() {
+      const cur = activeChat();
+      if (cur.messages.length > 1) newChat(state.mode);
+      saveState();
+      renderChat();
+      closeHistoryOnMobile();
+    }
+    function closeHistoryOnMobile() {
+      if (innerWidth < 1024) document.getElementById('historyPanel').classList.remove('open');
+    }
+    document.getElementById('newChatBtn').addEventListener('click', startNewChat);
+    document.getElementById('historyBtn').addEventListener('click', () => document.getElementById('historyPanel').classList.toggle('open'));
+    document.getElementById('closeHistoryBtn').addEventListener('click', () => document.getElementById('historyPanel').classList.remove('open'));
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { histTab = b.dataset.tab; renderHistory(); if (window.lucide) lucide.createIcons(); }));
+    document.getElementById('historyList').addEventListener('click', e => {
+      const del = e.target.closest('[data-del-chat]');
+      if (del) {
+        if (!confirm('تحذف المحادثة دي نهائياً؟')) return;
+        const id = del.dataset.delChat;
+        state.chats = state.chats.filter(c => c.id !== id);
+        if (state.active[state.mode] === id) state.active[state.mode] = null;
+        saveState(); renderChat();
+        return;
+      }
+      const dl = e.target.closest('[data-lib-dl]');
+      if (dl) {
+        const it = libItems[Number(dl.dataset.libDl)];
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([it.html], { type: 'text/html' }));
+        a.download = 'ashjan_app.html'; a.click();
+        return;
+      }
+      const site = e.target.closest('[data-lib-site]');
+      if (site) {
+        currentPreviewHtml = libItems[Number(site.dataset.libSite)].html;
+        document.getElementById('previewIframe').srcdoc = currentPreviewHtml;
+        document.getElementById('previewModal').classList.remove('hidden');
+        return;
+      }
+      const open = e.target.closest('[data-open-chat]');
+      if (open) {
+        state.active[state.mode] = open.dataset.openChat;
+        saveState(); renderChat(); closeHistoryOnMobile();
+      }
+    });
+
+    document.getElementById('toneSelect').value = state.tone;
+    document.getElementById('toneSelect').addEventListener('change', e => {
+      state.tone = e.target.value;
+      saveState();
+      showToast('تم تحديث أسلوب أشجان');
+    });
+
+    document.getElementById('voiceToggleBtn').addEventListener('click', () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      saveState();
+      updateVoiceUI();
+    });
+
+    // API Modal Events
+    document.getElementById('openApiModalBtn').addEventListener('click', () => {
+      document.getElementById('apiKeyInput').value = state.apiKey || '';
+      document.getElementById('apiModal').classList.remove('hidden');
+    });
+    document.getElementById('closeApiModalBtn').addEventListener('click', () => {
+      document.getElementById('apiModal').classList.add('hidden');
+    });
+    document.getElementById('cancelApiBtn').addEventListener('click', () => {
+      document.getElementById('apiModal').classList.add('hidden');
+    });
+    document.getElementById('removeApiKeyBtn').addEventListener('click', () => {
+      state.apiKey = '';
+      saveState();
+      updateAiStatusUI();
+      document.getElementById('apiModal').classList.add('hidden');
+      showToast('تم إلغاء ربط API');
+    });
+    document.getElementById('apiKeyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      saveState();
+      updateAiStatusUI();
+      document.getElementById('apiModal').classList.add('hidden');
+      showToast(state.apiKey ? 'تم تفعيل ذكاء أشجان الحقيقي ✨' : 'تم الحفظ');
+    });
+
+    // Reset Modal
+    document.getElementById('openResetModalBtn').addEventListener('click', () => {
+      document.getElementById('resetModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      document.getElementById('resetModal').classList.add('hidden');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      document.getElementById('toneSelect').value = state.tone;
+      applyModeUI();
+      updateVoiceUI();
+      updateAiStatusUI();
+      document.getElementById('resetModal').classList.add('hidden');
+      showToast('تمت إعادة ضبط البرنامج بنجاح');
+      openNameModal();
+    });
+
+
+    // Name prompt
+    function openNameModal() {
+      document.getElementById('nameInput').value = state.userName || '';
+      document.getElementById('cancelNameBtn').classList.toggle('hidden', !state.userName);
+      document.getElementById('nameModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('nameInput').focus(), 60);
+    }
+    document.getElementById('nameForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const v = document.getElementById('nameInput').value.trim().slice(0, 30);
+      if (!v) return;
+      state.userName = v;
+      saveState();
+      document.getElementById('nameModal').classList.add('hidden');
+      applyModeUI();
+      showToast(`أهلاً بيك يا ${v} ✨`);
+    });
+    document.getElementById('cancelNameBtn').addEventListener('click', () => {
+      document.getElementById('nameModal').classList.add('hidden');
+    });
+    document.getElementById('changeNameBtn').addEventListener('click', openNameModal);
+
+    // Initialize (load saved chats first)
+    (async function boot() {
+      state = hydrate(await loadStored());
+      try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+      document.getElementById('toneSelect').value = state.tone;
+      if (innerWidth >= 1024) document.getElementById('historyPanel').classList.add('open');
+      applyModeUI();
+      if (!state.userName) openNameModal();
+      syncSend();
+      updateVoiceUI();
+      updateAiStatusUI();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
