@@ -1,0 +1,8 @@
+{
+  "appId": "com.abdalrhman.ashgan",
+  "appName": "أشجان",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
